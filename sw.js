@@ -1,8 +1,8 @@
 // Network-first so updates arrive when online; falls back to the cache offline.
-const CACHE = 'iron-banners-v1';
+const CACHE = 'iron-banners-v2';
 const ASSETS = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'js/main.js', 'js/data.js', 'js/state.js', 'js/battle.js', 'js/quests.js',
+  'js/main.js', 'js/game.js', 'js/level.js', 'js/render.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

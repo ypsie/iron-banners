@@ -1,6 +1,6 @@
 # Iron Banners
 
-A single-player, offline strategy game for the phone: grow a city, train an army, and clear monster camps in turn-based battles on a grid. No accounts, ads, or paywalls. Progress is saved on the device.
+A single-player, offline crowd-runner for the phone. Your army runs down a road; drag to steer through gates that add, multiply, subtract or divide your soldiers, clash with enemy crowds, dodge saws, and beat the boss at the end of each level. Coins buy permanent upgrades (army size, strength, coin bonus). No accounts, ads or paywalls; progress is saved on the device.
 
 It is a plain web app (HTML/CSS/JS, no build step). Once added to the iPhone home screen it runs full-screen like an app and works offline.
 
@@ -27,10 +27,11 @@ After changing the code, bump `CACHE` in `sw.js` so installed copies pick up the
 
 ## Layout
 
-- `js/data.js`: buildings, units, enemies, camps and every balance formula
-- `js/state.js`: save/load, real-time economy (also catches up after the app was closed), player actions
-- `js/battle.js`: battle engine and enemy AI (`Battle`) plus the touch UI (`runBattle`)
-- `js/quests.js`: guided goals
-- `js/main.js`: screens, sheets, the one-second game loop
+- `js/level.js`: seeded level generator (each level number always builds the same road) and gate rules
+- `js/game.js`: the run simulation: movement, gates, crowd fights, saws, boss (no DOM, so it can be simulated in Node)
+- `js/render.js`: pseudo-3D canvas renderer
+- `js/main.js`: menu, upgrades, HUD, results, input and the animation loop
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen install
 - `tools/make-icons.mjs`: regenerates the icons (`node tools/make-icons.mjs`)
+
+The earlier city-building version of the game is in the git history (first commit).
