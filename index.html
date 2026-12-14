@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Iron Banners">
+  <meta name="theme-color" content="#1b1410">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Iron Banners</title>
+</head>
+<body>
+  <div id="app">
+    <header id="resbar"></header>
+    <main id="screen"></main>
+    <nav id="tabs">
+      <button data-tab="city"><span class="ti">🏰</span>City</button>
+      <button data-tab="army"><span class="ti">⚔️</span>Army</button>
+      <button data-tab="map"><span class="ti">🗺️</span>Map</button>
+      <button data-tab="quests"><span class="ti">📜</span>Quests<span class="badge" hidden></span></button>
+    </nav>
+  </div>
+  <div id="sheet" hidden>
+    <div class="sheet-backdrop" data-act="close"></div>
+    <div class="sheet-panel"></div>
+  </div>
+  <div id="battle" hidden></div>
+  <div id="toast"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
