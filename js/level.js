@@ -1,9 +1,8 @@
-// Seeded level generation and the rules shared by the game and its renderer.
+// Seeded level generation: each level number always builds the same road.
 
-export const ROAD = 3.2; // half-width of the road in world units
-export const BASE_ARMY = 10;
-export const MAX_COUNT = 9999;
-export const CAM_BACK = 8; // camera distance behind the army
+export const ROAD = 4;            // half-width of the road
+export const START_SQUAD = 3;
+export const MAX_SQUAD = 40;
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -15,61 +14,62 @@ function rng(seed) {
   };
 }
 
-export function applyOp(count, gate) {
-  switch (gate.op) {
-    case '+': return Math.min(MAX_COUNT, count + gate.v);
-    case '-': return count - gate.v;
-    case '×': return Math.min(MAX_COUNT, count * gate.v);
-    case '÷': return Math.floor(count / gate.v);
-    default: return count;
-  }
-}
-export const isGood = (gate) => gate.op === '+' || gate.op === '×';
-export const opText = (gate) => `${gate.op === '-' ? '−' : gate.op}${gate.v}`;
+// Zombie toughness follows the per-soldier damage a player typically has at level n.
+export const levelPower = (n) => (1 + 0.25 * (n - 1)) ** 1.2;
+export const walkerHp = (n) => 22 * levelPower(n);
 
-const tidy = (v) => Math.max(1, v < 20 ? Math.round(v) : Math.round(v / 5) * 5);
+// Gate kinds. `step` is how much one bullet hit raises the value; `max` caps it.
+export const GATE_KINDS = {
+  men:  { label: (v) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}`, icon: 'squad', step: 0.035, max: 10 },
+  rate: { label: (v) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}%`, icon: 'rate', step: 0.25, max: 60 },
+  dmg:  { label: (v) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}%`, icon: 'dmg', step: 0.25, max: 60 },
+};
 
-// Levels are deterministic per number, so a retry replays the same road.
-// `exp` tracks the army size on the best path; enemies and the boss are sized from it.
 export function makeLevel(n) {
-  const r = rng(n * 9973 + 17);
-  const hard = Math.min(1, (n - 1) / 25);
-  const goodOp = (exp) => (exp >= 4 && r() < 0.35 + 0.1 * hard
-    ? { op: '×', v: r() < 0.2 ? 3 : 2 }
-    : { op: '+', v: tidy(5 + r() * (8 + exp * 0.6)) });
-  const badOp = (exp) => (r() < 0.35 ? { op: '÷', v: 2 } : { op: '-', v: tidy(exp * (0.25 + r() * 0.35)) });
+  const r = rng(n * 7919 + 3);
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const zhp = walkerHp(n);
+  const length = 210 + Math.min(n, 40) * 4;
+  const gates = [], hordes = [], barrels = [], crates = [];
 
-  const items = [];
-  const length = 120 + Math.min(n, 30) * 5;
-  let z = 20;
-  let exp = BASE_ARMY;
-  while (z < length - 8) {
-    const roll = r();
-    if (roll < 0.5 || exp < 12) {
-      const a = goodOp(exp);
-      const b = r() < 0.65 ? badOp(exp) : goodOp(exp);
-      const [left, right] = r() < 0.5 ? [a, b] : [b, a];
-      items.push({ kind: 'gate', z, left, right });
-      exp = Math.max(applyOp(exp, left), applyOp(exp, right));
-      z += 15;
-    } else if (roll < 0.82 || n < 3) {
-      const count = Math.max(3, Math.round(exp * (0.25 + 0.2 * hard + r() * 0.25)));
-      items.push({ kind: 'enemy', z, count });
-      exp -= count;
-      z += 17;
-    } else {
-      // Each saw sweeps one half of the road; steer to the other half to dodge it.
-      items.push({ kind: 'saw', z, side: r() < 0.5 ? -1 : 1, phase: r() * 6.28, speed: 1.3 + r() * 0.7 + hard });
-      exp *= 0.92;
-      z += 13;
+  const good = (kind) => ({ kind, value: kind === 'men' ? 2 + Math.floor(r() * 3 + n / 20) : 10 + Math.round(r() * 20) });
+  const bad = (kind) => ({ kind, value: kind === 'men' ? -(1 + Math.floor(r() * 2 + n / 15)) : -(10 + Math.round(r() * 15)) });
+  // Every pair is soldiers on one side, firepower on the other; either can be a bad gate.
+  const addGates = (z, forceGood) => {
+    const men = forceGood || r() < 0.7 ? good('men') : bad('men');
+    const stat = forceGood || r() < 0.6 ? good(pick(['rate', 'dmg'])) : bad(pick(['rate', 'dmg']));
+    const [left, right] = r() < 0.5 ? [men, stat] : [stat, men];
+    gates.push({ z, left, right });
+  };
+
+  // Rhythm: a gate pair, then two hordes (sometimes with a barrel or a supply crate).
+  addGates(24, true);
+  let z = 46;
+  for (let i = 0; z < length - 18; i++) {
+    if (i % 3 === 0) {
+      addGates(z, false);
+      z += 18;
+      continue;
     }
+    // Hordes grow along the road, as the squad does.
+    const frac = z / length;
+    const size = Math.round((7 + n * 0.6) * (0.6 + 1.6 * frac) * (0.8 + r() * 0.4));
+    const horde = { z, zombies: [] };
+    for (let k = 0; k < size; k++) {
+      const type = n >= 3 && r() < 0.22 ? 'runner' : 'walker';
+      horde.zombies.push({ type, x: (r() * 2 - 1) * (ROAD - 0.5), z: z + r() * 9 });
+    }
+    if (n >= 5 && r() < 0.35 + n * 0.01) {
+      for (let k = 0, m = 1 + Math.floor(n / 15); k < m; k++) horde.zombies.push({ type: 'brute', x: (r() * 2 - 1) * 2, z: z + 9 + k * 2 });
+    }
+    hordes.push(horde);
+    if (r() < 0.35) barrels.push({ x: (r() * 2 - 1) * 2.5, z: z + 3 + r() * 3 });
+    if (r() < 0.3) crates.push({ x: (r() < 0.5 ? -1 : 1) * (ROAD - 1), z: z - 6, hp: zhp * 4, coins: 10 + n * 3 });
+    z += 24 + r() * 6;
   }
+
   return {
-    items,
-    length,
-    bossZ: length + 12,
-    bossHp: Math.max(10, Math.round(exp * (0.45 + 0.75 * hard))),
-    bossKill: Math.max(2, exp / 14), // soldiers the boss crushes per second
-    expected: exp,
+    n, length, gates, hordes, barrels, crates, zhp,
+    boss: { z: length + 30, hp: Math.round(zhp * (300 + n * 12)), speed: 2.2, hitKills: 1 + Math.floor(n / 12), hitEvery: 1.1 },
   };
 }

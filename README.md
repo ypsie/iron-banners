@@ -1,8 +1,8 @@
-# Iron Banners
+# Ashfall
 
-A single-player, offline crowd-runner for the phone. Your army runs down a road; drag to steer through gates that add, multiply, subtract or divide your soldiers, clash with enemy crowds, dodge saws, and beat the boss at the end of each level. Coins buy permanent upgrades (army size, strength, coin bonus). No accounts, ads or paywalls; progress is saved on the device.
+A single-player, offline 3D zombie shooter-runner for the phone. Your squad runs down a ruined highway, firing automatically. Drag to steer through gates: shooting a gate raises its value, and each gate adds soldiers, fire rate or damage, or takes them away. Mow down the hordes, blow up barrels, crack supply crates for coins, and kill the boss at the end of each level. Between levels, open crates for new weapons (common, rare, epic, legendary) and upgrade them with coins. No accounts, ads or paywalls; progress is saved on the device.
 
-It is a plain web app (HTML/CSS/JS, no build step). Once added to the iPhone home screen it runs full-screen like an app and works offline.
+It is a plain web app (HTML/CSS/JS, no build step) rendered with [three.js](https://threejs.org) (MIT, vendored in `vendor/three/`). Once added to the iPhone home screen it runs full-screen like an app and works offline.
 
 ## Run locally
 
@@ -27,11 +27,13 @@ After changing the code, bump `CACHE` in `sw.js` so installed copies pick up the
 
 ## Layout
 
-- `js/level.js`: seeded level generator (each level number always builds the same road) and gate rules
-- `js/game.js`: the run simulation: movement, gates, crowd fights, saws, boss (no DOM, so it can be simulated in Node)
-- `js/render.js`: pseudo-3D canvas renderer
-- `js/main.js`: menu, upgrades, HUD, results, input and the animation loop
+- `js/data.js`: weapons, rarities, crates, zombie types, upgrade costs and the save file
+- `js/level.js`: seeded level generator (each level number always builds the same road): gates, hordes, barrels, crates, boss
+- `js/sim.js`: the run simulation: squad, gates, shooting, zombies, explosions, boss (no DOM, so balance can be tested in Node)
+- `js/scene.js`: three.js renderer: highway scenery, instanced soldiers and zombies, tracers, particles, gate panels, boss
+- `js/main.js`: home screen, armoury, crates, HUD, results, input and the frame loop
+- `js/icons.js`: weapon silhouettes
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen install
 - `tools/make-icons.mjs`: regenerates the icons (`node tools/make-icons.mjs`)
 
-The earlier city-building version of the game is in the git history (first commit).
+Earlier versions (a city builder and a 2D crowd runner) are in the git history.

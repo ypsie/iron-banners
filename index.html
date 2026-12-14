@@ -6,23 +6,33 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Iron Banners">
-  <meta name="theme-color" content="#1f5f9e">
+  <meta name="apple-mobile-web-app-title" content="Ashfall">
+  <meta name="theme-color" content="#2a221d">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
   <link rel="stylesheet" href="style.css">
-  <title>Iron Banners</title>
+  <title>Ashfall</title>
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div id="hud" hidden>
-    <span id="hud-level"></span>
-    <div class="hud-track"><i id="hud-bar"></i></div>
-    <span>👹</span>
+  <div id="overlay">
+    <div id="fx"></div>
+    <div id="squad" hidden></div>
+    <div id="hud" hidden>
+      <div class="hud-row">
+        <span class="chip" id="hud-level"></span>
+        <div class="track"><i id="hud-bar"></i></div>
+        <span class="chip coin" id="hud-coins"></span>
+      </div>
+      <div id="bossbar" hidden><span>BOSS</span><div class="track boss"><i></i></div><b></b></div>
+    </div>
+    <div id="home" hidden></div>
+    <div id="sheet" hidden><div class="backdrop" data-act="close"></div><div class="panel"></div></div>
+    <div id="result" hidden></div>
+    <div id="loading">Loading…</div>
   </div>
-  <div id="menu" hidden></div>
-  <div id="result" hidden></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

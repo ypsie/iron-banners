@@ -1,4 +1,4 @@
-// Renders the app icon (shield + banner cross) to PNGs without dependencies.
+// Renders the app icon to PNGs without dependencies.
 // Usage: node tools/make-icons.mjs
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -31,23 +31,19 @@ function png(w, h, rgb) {
   ]);
 }
 
-// Shield half-width at height v (0 top .. 1 bottom), or -1 outside.
-function shieldHalf(v, top, mid, bottom, w) {
-  if (v < top || v > bottom) return -1;
-  if (v <= mid) return w;
-  const t = (v - mid) / (bottom - mid);
-  return w * Math.sqrt(Math.max(0, 1 - t * t));
-}
+// Ashfall icon: a red sun over a dark highway that narrows to the horizon.
 function color(u, v) {
-  const d = Math.hypot(u - 0.5, v - 0.45);
-  let c = [42 - d * 40, 29 - d * 25, 18 - d * 15];
-  const dx = Math.abs(u - 0.5);
-  const outer = shieldHalf(v, 0.17, 0.52, 0.86, 0.31);
-  if (dx <= outer) c = [217, 164, 65];
-  const inner = shieldHalf(v, 0.21, 0.52, 0.815, 0.265);
-  if (dx <= inner) {
-    c = [168, 50, 42];
-    if (dx < 0.035 || Math.abs(v - 0.43) < 0.035) c = [240, 199, 102];
+  const sky = [[61, 52, 64], [167, 116, 90]];
+  const k = Math.min(1, v / 0.62);
+  let c = sky[0].map((s, i) => s + (sky[1][i] - s) * k);
+  if (Math.hypot(u - 0.5, v - 0.46) < 0.2) c = [226, 84, 48];
+  if (v > 0.6) {
+    c = [94, 81, 66];
+    const half = 0.04 + (v - 0.6) * 1.05;
+    if (Math.abs(u - 0.5) < half) {
+      c = [48, 49, 53];
+      if (Math.abs(u - 0.5) < 0.012 + (v - 0.6) * 0.04 && Math.floor(v * 30) % 2 === 0) c = [232, 193, 74];
+    }
   }
   return c;
 }
